@@ -1,0 +1,58 @@
+name: Publish wiki site
+
+on:
+  gollum:
+  push:
+    branches: [master]
+    paths: ["wiki-site/**", ".github/workflows/wiki-site.yml"]
+  workflow_dispatch:     # "Run workflow" button
+  schedule:
+    - cron: "17 4 * * *" # Run daily in case an edit event was missed
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wiki-site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the wiki
+        run: git clone --depth 1 "https://github.com/${{ github.repository }}.wiki.git" wiki
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook@0.5.4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Convert wiki to mdBook
+        run: python3 wiki-site/wiki_to_mdbook.py prepare wiki wiki-site/src
+
+      - name: Build
+        run: mdbook build wiki-site
+
+      - name: Sitemap for search engines
+        run: python3 wiki-site/wiki_to_mdbook.py sitemap wiki-site/book "${{ steps.pages.outputs.base_url }}"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: wiki-site/book
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

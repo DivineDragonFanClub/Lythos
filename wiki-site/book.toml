@@ -1,0 +1,22 @@
+[book]
+title = "Lythos – the Fire Emblem Engage modding wiki"
+description = "Modding guides and documentation for Fire Emblem Engage, written by the community."
+language = "en"
+src = "src"
+
+[build]
+# SUMMARY.md is generated from the wiki sidebarcreate-missing = false
+
+[output.html]
+# The sidebar has its own structure, so hide "1.2.3" chapter numbers
+no-section-label = true
+git-repository-url = "https://github.com/DivineDragonFanClub/Lythos/wiki"
+git-repository-icon = "fab-github"
+# The pencil button opens the wiki editor for the page (edit-link.js drops the ".md")
+edit-url-template = "https://github.com/DivineDragonFanClub/Lythos/wiki/{path}/_edit"
+additional-js = ["edit-link.js"]
+# Used for the 404 page. Change it if the site moves to divinedragonfan.club .
+site-url = "/Lythos/"
+
+[output.html.search]
+enable = true
